@@ -4,6 +4,7 @@ obj/
 *.user
 *.suo
 .vs/
+.env
 
 # test artifacts
 .ui-shot/

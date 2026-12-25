@@ -3,6 +3,9 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        SDK_IMAGE: ${SMSMOCK_SDK_IMAGE:-mcr.microsoft.com/dotnet/sdk:8.0}
+        RUNTIME_IMAGE: ${SMSMOCK_RUNTIME_IMAGE:-mcr.microsoft.com/dotnet/aspnet:8.0}
     image: smsmock:latest
     container_name: smsmock
     restart: unless-stopped

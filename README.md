@@ -34,6 +34,13 @@ docker compose up -d --build
 # 访问 http://localhost:18081
 ```
 
+如服务器访问 Docker Hub / `mcr.microsoft.com` 较慢，可在 `docker-compose.yml` 同目录创建 `.env` 使用镜像源：
+
+```env
+SMSMOCK_SDK_IMAGE=mcr.m.daocloud.io/dotnet/sdk:8.0
+SMSMOCK_RUNTIME_IMAGE=mcr.m.daocloud.io/dotnet/aspnet:8.0
+```
+
 也可以直接构建镜像：
 
 ```bash
