@@ -1,0 +1,12 @@
+**/bin
+**/obj
+**/.vs
+**/.ui-shot
+**/*.user
+.git
+.gitignore
+README.md
+Dockerfile
+docker-compose.yml
+scripts
+docs

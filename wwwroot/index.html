@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SMSMock · 短信模拟器</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">短信</div>
+      <div class="brand-text">
+        <div class="brand-title">SMSMock</div>
+        <div class="brand-sub">赛邮 · 阿里云 短信模拟器</div>
+      </div>
+    </div>
+
+    <nav class="platform-tabs" id="platformTabs">
+      <button class="active" data-platform="">全部 <span class="count" id="countAll">0</span></button>
+      <button data-platform="submail"><i class="pdot pdot-submail"></i>赛邮 <span class="count" id="countSubmail">0</span></button>
+      <button data-platform="aliyun"><i class="pdot pdot-aliyun"></i>阿里云 <span class="count" id="countAliyun">0</span></button>
+    </nav>
+
+    <div class="top-actions">
+      <span class="server-state" id="serverState"><i></i>连接中</span>
+      <button class="btn ghost" id="btnHelp">接入说明</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="inbox">
+      <div class="toolbar">
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+          <input id="searchInput" type="search" placeholder="搜索手机号、内容、模板、消息ID" autocomplete="off">
+        </label>
+        <button class="icon-btn" id="btnRefresh" title="刷新">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.7"></path><path d="M20 4v7h-7"></path></svg>
+        </button>
+        <button class="icon-btn" id="btnExport" title="导出全部短信">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M4 21h16"></path></svg>
+        </button>
+        <button class="icon-btn danger" id="btnClear" title="清空全部数据">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M6 6l1 15h10l1-15"></path></svg>
+        </button>
+      </div>
+
+      <div class="list-wrap">
+        <div class="list" id="messageList"></div>
+        <div class="list-empty" id="listEmpty">
+          <div class="empty-icon">✉</div>
+          <div class="empty-title">暂无短信</div>
+          <div class="empty-text">把 AskForm 的短信接口指向本服务，发送一次短信后就会在这里看到。</div>
+        </div>
+      </div>
+
+      <footer class="stats" id="statsBar">加载中…</footer>
+    </aside>
+
+    <section class="detail">
+      <div class="detail-placeholder" id="detailPlaceholder">
+        <div class="placeholder-art">
+          <span class="ph-icon ph-submail">赛</span>
+          <span class="ph-icon ph-aliyun">阿</span>
+        </div>
+        <div class="placeholder-title">选择一条短信查看手机端展示效果</div>
+        <div class="placeholder-text">支持赛邮国内 / 国际短信、模板短信，以及阿里云短信，按手机短信界面还原展示。</div>
+      </div>
+
+      <div class="detail-content hidden" id="detailContent">
+        <header class="detail-head">
+          <div class="detail-head-main">
+            <div class="detail-eyebrow">
+              <span class="badge" id="dProvider"></span>
+              <span class="detail-api" id="dAction"></span>
+            </div>
+            <h2 id="dTitle"></h2>
+            <div class="detail-meta" id="dMeta"></div>
+          </div>
+          <div class="detail-actions">
+            <button class="btn small" id="btnCopyJson">复制 JSON</button>
+            <button class="btn small danger" id="btnDelete">删除</button>
+          </div>
+        </header>
+
+        <div class="preview-tabs">
+          <button class="active" data-view="preview">手机预览</button>
+          <button data-view="raw">原始请求</button>
+          <button data-view="payload">短信数据</button>
+          <button data-view="response">响应</button>
+        </div>
+
+        <div class="detail-body">
+          <div class="view view-preview" id="viewPreview"></div>
+          <pre class="view view-code hidden" id="viewRaw"></pre>
+          <pre class="view view-code hidden" id="viewPayload"></pre>
+          <pre class="view view-code hidden" id="viewResponse"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================ 接入说明 ============================ -->
+  <div class="modal-backdrop hidden" id="helpModal">
+    <div class="modal wide">
+      <header class="modal-head">
+        <div>
+          <h3>接入 AskForm</h3>
+          <p>Mock 服务与赛邮 v4、阿里云 Dysmsapi 接口保持一致。</p>
+        </div>
+        <button class="modal-close" data-close aria-label="关闭">×</button>
+      </header>
+
+      <div class="modal-body">
+        <section class="help-section">
+          <h4>赛邮（Submail）</h4>
+          <p class="hint">AskForm 的 <code>SubmailSender</code> 目前写死了 <code>https://api-v4.mysubmail.com</code>。联调时可修改为可配置地址，或通过 hosts + 证书转发到本服务。</p>
+          <div class="endpoint-list">
+            <div><span class="method get">GET</span><code>/service/timestamp.json</code><em>获取服务器时间戳</em></div>
+            <div><span class="method post">POST</span><code>/sms/send.json</code><em>国内短信</em></div>
+            <div><span class="method post">POST</span><code>/sms/xsend.json</code><em>国内模板短信</em></div>
+            <div><span class="method post">POST</span><code>/internationalsms/send.json</code><em>国际短信</em></div>
+            <div><span class="method post">POST</span><code>/internationalsms/xsend.json</code><em>国际模板短信</em></div>
+          </div>
+          <p class="hint">配置示例：服务器地址 <code>https://api-v4.mysubmail.com</code>，用户名填 AppID，密码填 AppKey，签名如 <code>【问智道】</code>。</p>
+        </section>
+
+        <section class="help-section">
+          <h4>阿里云（Aliyun Dysmsapi）</h4>
+          <p class="hint">AskForm 通过 <code>AlibabaCloud.SDK.Dysmsapi20170525</code> 调用 <code>dysmsapi.aliyuncs.com</code>，SDK v4 使用 <code>POST /?PhoneNumbers=...&amp;SignName=...&amp;TemplateCode=...&amp;TemplateParam=...</code>，请求头带 <code>x-acs-action: SendSms</code>。</p>
+          <div class="endpoint-list">
+            <div><span class="method post">POST</span><code>/?Action=SendSms</code><em>发送短信（兼容 query / form / header 中传 Action）</em></div>
+          </div>
+          <p class="hint">配置示例：SMSServer.Url 填 <code>https://dysmsapi.aliyuncs.com</code>，UserName 填 AccessKeyId，Password 填 AccessKeySecret，Signature 填短信签名。</p>
+        </section>
+
+        <section class="help-section">
+          <h4>管理接口</h4>
+          <div class="endpoint-list">
+            <div><span class="method get">GET</span><code>/__admin/messages</code><em>已接收的短信（?provider=submail|aliyun&amp;to=手机号）</em></div>
+            <div><span class="method get">GET</span><code>/__admin/requests</code><em>请求记录（含原始请求 / 响应）</em></div>
+            <div><span class="method get">GET</span><code>/__admin/config</code><em>当前配置（签名校验、故障注入等）</em></div>
+            <div><span class="method post">POST</span><code>/__admin/config</code><em>运行时修改配置（深度合并 JSON）</em></div>
+            <div><span class="method post">POST</span><code>/__admin/reset</code><em>清空短信、请求记录并重置序号</em></div>
+          </div>
+        </section>
+
+        <section class="help-section">
+          <h4>curl 示例</h4>
+          <pre class="help-code" id="helpCurl">curl -X POST http://127.0.0.1:18081/sms/send.json \
+  -H 'Content-Type: application/x-www-form-urlencoded' \
+  --data-urlencode 'appid=app-mock' \
+  --data-urlencode 'to=13800138000' \
+  --data-urlencode 'content=【问智道】您的验证码是1234' \
+  --data-urlencode 'signature=key-mock'</pre>
+        </section>
+      </div>
+
+      <footer class="modal-foot">
+        <span class="hint">更多配置与 Docker 用法见项目 README。</span>
+        <div class="foot-actions"><button class="btn" data-close>关闭</button></div>
+      </footer>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

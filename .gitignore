@@ -1,0 +1,17 @@
+# build
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# test artifacts
+.ui-shot/
+
+# publish
+publish/
+*.pdb
+
+# OS
+.DS_Store
+Thumbs.db

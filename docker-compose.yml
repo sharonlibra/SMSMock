@@ -1,0 +1,22 @@
+services:
+  smsmock:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: smsmock:latest
+    container_name: smsmock
+    restart: unless-stopped
+    ports:
+      # 管理页面和接口都在 18081；如只允许本机访问可改为 "127.0.0.1:18081:18081"
+      - "18081:18081"
+    environment:
+      - ASPNETCORE_URLS=http://0.0.0.0:18081
+      - TZ=Asia/Shanghai
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:18081/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    # 记录全部保存在内存中，不挂载数据卷。
+    # 如需自定义配置，可挂载：./appsettings.json:/app/appsettings.json:ro
