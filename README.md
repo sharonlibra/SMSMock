@@ -66,6 +66,10 @@ docker run -d --name smsmock -p 18081:18081 smsmock:latest
 
 请求支持 `application/x-www-form-urlencoded`（真实 Submail / AskForm 使用）以及 JSON。
 
+以上路径同时支持加 `/submail` 前缀访问（例如 `/submail/sms/send.json`），方便把 AskForm 的 SMS 服务器地址配成 `http://<host>:18081/submail`，与真实域名区分。
+
+阿里云接口本身不限制路径，任意前缀（如 `http://<host>:18081/aliyun` 或 `http://<host>:18081/dysmsapi.aliyuncs.com`）携带 `Action=SendSms` / `x-acs-action: SendSms` 都会处理。
+
 成功响应：
 
 ```json

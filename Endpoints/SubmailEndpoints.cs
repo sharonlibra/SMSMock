@@ -19,25 +19,30 @@ public static class SubmailEndpoints
 {
     public static void Map(WebApplication app)
     {
-        app.MapMethods("/service/timestamp.json", new[] { "GET", "POST" }, async (HttpContext context) =>
+        // Both the official root paths and an optional "/submail" prefix are supported,
+        // so AskForm's SMSServer.Url can be "http://host:18081/submail".
+        foreach (var prefix in new[] { "", "/submail" })
         {
-            context.Items[HttpContextKeys.RequestMeta] = new RequestMeta
+            app.MapMethods(prefix + "/service/timestamp.json", new[] { "GET", "POST" }, async (HttpContext context) =>
             {
-                Provider = "submail",
-                Action = "service/timestamp",
-                Success = true,
-            };
+                context.Items[HttpContextKeys.RequestMeta] = new RequestMeta
+                {
+                    Provider = "submail",
+                    Action = "service/timestamp",
+                    Success = true,
+                };
 
-            await JsonUtil.WriteJsonAsync(context.Response, new Dictionary<string, object?>
-            {
-                ["timestamp"] = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                await JsonUtil.WriteJsonAsync(context.Response, new Dictionary<string, object?>
+                {
+                    ["timestamp"] = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                });
             });
-        });
 
-        MapSmsEndpoint(app, "/sms/send.json", "sms/send", template: false);
-        MapSmsEndpoint(app, "/sms/xsend.json", "sms/xsend", template: true);
-        MapSmsEndpoint(app, "/internationalsms/send.json", "internationalsms/send", template: false);
-        MapSmsEndpoint(app, "/internationalsms/xsend.json", "internationalsms/xsend", template: true);
+            MapSmsEndpoint(app, prefix + "/sms/send.json", "sms/send", template: false);
+            MapSmsEndpoint(app, prefix + "/sms/xsend.json", "sms/xsend", template: true);
+            MapSmsEndpoint(app, prefix + "/internationalsms/send.json", "internationalsms/send", template: false);
+            MapSmsEndpoint(app, prefix + "/internationalsms/xsend.json", "internationalsms/xsend", template: true);
+        }
     }
 
     private static void MapSmsEndpoint(WebApplication app, string path, string action, bool template)
