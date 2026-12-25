@@ -1,4 +1,6 @@
 ARG SDK_IMAGE=mcr.microsoft.com/dotnet/sdk:8.0
+ARG RUNTIME_IMAGE=mcr.microsoft.com/dotnet/aspnet:8.0
+
 FROM ${SDK_IMAGE} AS build
 WORKDIR /src
 
@@ -8,7 +10,6 @@ RUN dotnet restore SMSMock.csproj
 COPY . .
 RUN dotnet publish SMSMock.csproj -c Release -o /app --no-restore /p:UseAppHost=false
 
-ARG RUNTIME_IMAGE=mcr.microsoft.com/dotnet/aspnet:8.0
 FROM ${RUNTIME_IMAGE} AS final
 
 # aspnet:8.0 does not ship curl; install it for HEALTHCHECK only.
